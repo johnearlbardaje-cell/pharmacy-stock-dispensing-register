@@ -1,0 +1,48 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Stock In</title>
+</head>
+<body>
+
+    <h1>Pharmacy Stock Management</h1>
+    <h2>Stock In</h2>
+
+    <a href="/">Back to Dashboard</a>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <label>Select Medicine:</label>
+        <select name="medicine" required>
+            {% for medicine in medicines %}
+                <option value="{{ medicine.id }}">
+                    {{ medicine.medicine_name }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <br><br>
+
+        <label>Quantity:</label>
+        <input type="number" name="quantity" min="1" required>
+
+        <br><br>
+
+        <label>Remarks:</label>
+        <input type="text" name="remarks">
+
+        <br><br>
+
+        <button type="submit">Add Stock</button>
+    </form>
+
+</body>
+</html>

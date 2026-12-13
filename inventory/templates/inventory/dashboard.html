@@ -1,0 +1,327 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Pharmacy Dashboard</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7f6;
+            margin: 0;
+            padding: 30px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #087f5b;
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .cards {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            flex: 1;
+            text-align: center;
+            box-shadow: 0 2px 8px #00000012;
+        }
+
+        .card h3 {
+            color: #666;
+            margin-top: 0;
+        }
+
+        .number {
+            font-size: 30px;
+            font-weight: bold;
+            color: #087f5b;
+        }
+
+        .navigation {
+            margin-bottom: 25px;
+        }
+
+        .navigation a {
+            display: inline-block;
+            background: #087f5b;
+            color: white;
+            padding: 12px 20px;
+            text-decoration: none;
+            border-radius: 6px;
+            margin-right: 10px;
+        }
+
+        .navigation a:hover {
+            background: #056044;
+        }
+
+        form {
+            margin-bottom: 20px;
+        }
+
+        input, select, button {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            margin: 5px 3px;
+        }
+
+        button {
+            background: #087f5b;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #056044;
+        }
+
+        .alert {
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .low-alert {
+            background: #fff0cc;
+            color: #b77900;
+        }
+
+        .expired-alert {
+            background: #ffe0e0;
+            color: #d00000;
+        }
+
+        .expiring-alert {
+            background: #fff0cc;
+            color: #b77900;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 2px 8px #00000012;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #087f5b;
+            color: white;
+        }
+
+        tr:hover {
+            background: #f1f8f5;
+        }
+
+        .medicine-link {
+            color: #087f5b;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .medicine-link:hover {
+            text-decoration: underline;
+        }
+
+        .out-stock {
+            background: #ffe0e0;
+            color: #d00000;
+            padding: 6px 10px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        .low-stock {
+            background: #fff0cc;
+            color: #b77900;
+            padding: 6px 10px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        .in-stock {
+            background: #d8f5e5;
+            color: #087f5b;
+            padding: 6px 10px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .cards {
+                flex-direction: column;
+            }
+
+            table {
+                font-size: 13px;
+            }
+
+            th, td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <h1>Pharmacy Stock and Dispensing Register</h1>
+    <p class="subtitle">Pharmacy Management Dashboard</p>
+
+    <div class="cards">
+
+        <div class="card">
+            <h3>Total Medicines</h3>
+            <div class="number">{{ medicines.count }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Total Suppliers</h3>
+            <div class="number">{{ suppliers.count }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Total Transactions</h3>
+            <div class="number">{{ transactions.count }}</div>
+        </div>
+
+    </div>
+
+    <h2>Navigation</h2>
+
+    <div class="navigation">
+        <a href="/stock-in/">Stock In</a>
+        <a href="/dispensing/">Dispensing</a>
+        <a href="/transactions/">Transaction History</a>
+    </div>
+
+    <form method="GET">
+        <input
+            type="text"
+            name="search"
+            placeholder="Search medicine..."
+            value="{{ search }}"
+        >
+
+        <select name="category">
+            <option value="">All Categories</option>
+
+            {% for item in categories %}
+                <option value="{{ item }}"
+                    {% if category == item %}selected{% endif %}>
+                    {{ item }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <button type="submit">Search / Filter</button>
+        <a href="/">Clear</a>
+    </form>
+
+    <h2>Low Stock Alerts</h2>
+
+    {% for medicine in medicines %}
+        {% if medicine.quantity <= 10 %}
+            <div class="alert low-alert">
+                ⚠️ Low Stock Alert:
+                {{ medicine.medicine_name }}
+                - Only {{ medicine.quantity }} remaining!
+            </div>
+        {% endif %}
+    {% empty %}
+        <p>No medicines found.</p>
+    {% endfor %}
+
+    <h2>Expiration Date Alerts</h2>
+
+    {% for medicine in expiring_medicines %}
+        {% if medicine.expiration_date < today %}
+            <div class="alert expired-alert">
+                ⚠️ EXPIRED: {{ medicine.medicine_name }}
+                - {{ medicine.expiration_date }}
+            </div>
+        {% else %}
+            <div class="alert expiring-alert">
+                ⚠️ EXPIRING SOON: {{ medicine.medicine_name }}
+                - {{ medicine.expiration_date }}
+            </div>
+        {% endif %}
+    {% empty %}
+        <p>No medicines expiring within 30 days.</p>
+    {% endfor %}
+
+    <h2>Medicine List</h2>
+
+    <p>Click a medicine name to view its complete details.</p>
+
+    <table>
+        <tr>
+            <th>Medicine</th>
+            <th>Quantity</th>
+            <th>Price</th>
+            <th>Stock Status</th>
+        </tr>
+
+        {% for medicine in medicines %}
+        <tr>
+            <td>
+                <a class="medicine-link"
+                   href="{% url 'medicine_details' medicine.id %}">
+                    {{ medicine.medicine_name }}
+                </a>
+            </td>
+
+            <td>{{ medicine.quantity }}</td>
+
+            <td>₱{{ medicine.unit_price }}</td>
+
+            <td>
+                {% if medicine.quantity == 0 %}
+                    <span class="out-stock">Out of Stock</span>
+                {% elif medicine.quantity <= 10 %}
+                    <span class="low-stock">Low Stock</span>
+                {% else %}
+                    <span class="in-stock">In Stock</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="4">No medicines found.</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+</div>
+</body>
+</html>

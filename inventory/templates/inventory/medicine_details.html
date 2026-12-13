@@ -1,0 +1,97 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Medicine Details</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7f6;
+            padding: 30px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #00000012;
+        }
+
+        h1 {
+            color: #087f5b;
+            text-align: center;
+        }
+
+        .detail {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .label {
+            font-weight: bold;
+            color: #087f5b;
+        }
+
+        a {
+            display: inline-block;
+            margin-top: 20px;
+            background: #087f5b;
+            color: white;
+            padding: 12px 20px;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Medicine Details</h1>
+
+    <div class="detail">
+        <span class="label">Medicine Name:</span>
+        {{ medicine.medicine_name }}
+    </div>
+
+    <div class="detail">
+        <span class="label">Category:</span>
+        {{ medicine.category }}
+    </div>
+
+    <div class="detail">
+        <span class="label">Description:</span>
+        {{ medicine.description|default:"No description" }}
+    </div>
+
+    <div class="detail">
+        <span class="label">Unit Price:</span>
+        ₱{{ medicine.unit_price }}
+    </div>
+
+    <div class="detail">
+        <span class="label">Available Quantity:</span>
+        {{ medicine.quantity }}
+    </div>
+
+    <div class="detail">
+        <span class="label">Expiration Date:</span>
+        {{ medicine.expiration_date }}
+    </div>
+
+    <div class="detail">
+        <span class="label">Supplier:</span>
+        {{ medicine.supplier.supplier_name }}
+    </div>
+
+    <a href="/">Back to Dashboard</a>
+
+</div>
+
+</body>
+</html>
